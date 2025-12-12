@@ -1,4 +1,6 @@
 const Product = require('../models/Product');
+ 
+ const User = require('../models/User'); 
 
 // @desc    Get all products for farmer
 // @route   GET /products
@@ -154,10 +156,17 @@ exports.deleteProduct = async (req, res) => {
 // @desc    Get all products (API endpoint for other services)
 // @route   GET /api/products
 // @access  Public
+// @desc    Get all products (API endpoint for other services)
+// @route   GET /api/products
+// @access  Public
 exports.getAllProductsAPI = async (req, res) => {
   try {
-    const products = await Product.find({ isAvailable: true })
-      .select('name description category price unit quantity farmer_id')
+    // 🔥 FIX: Select ALL fields including isAvailable
+    const products = await Product.find({ 
+      isAvailable: true,  // Only get available products
+      quantity: { $gt: 0 }  // Only products with quantity > 0
+    })
+      .select('name description category price unit quantity isAvailable farmer_id createdAt')
       .populate('farmer_id', 'name email phone');
 
     res.json({

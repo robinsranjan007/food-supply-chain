@@ -158,15 +158,14 @@
         >
       </div>
 
-      <div class="form-group">
-        <label for="role">I am a <span class="required">*</span></label>
-        <select id="role" name="role" required>
-          <option value="">-- Select Role --</option>
-          <option value="restaurant" <%= formData.role === 'restaurant' ? 'selected' : '' %>>Restaurant</option>
-          <option value="distributor" <%= formData.role === 'distributor' ? 'selected' : '' %>>Distributor</option>
-          <option value="farmer" <%= formData.role === 'farmer' ? 'selected' : '' %>>Farmer</option>
-        </select>
-      </div>
+  <div class="form-group">
+  <label for="role">I am a <span class="required">*</span></label>
+  <select id="role" name="role" required>
+    <option value="">-- Select Role --</option>
+    <option value="restaurant" <%= formData.role === 'restaurant' ? 'selected' : '' %>>Restaurant</option>
+    <option value="farmer" <%= formData.role === 'farmer' ? 'selected' : '' %>>Farmer</option>
+  </select>
+</div>
 
       <div class="form-group">
         <label for="phone">Phone Number</label>

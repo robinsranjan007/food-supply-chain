@@ -1,0 +1,81 @@
+<%- include('partials/header', { user: user, cart: [], title: 'Orders to Farmers' }) %>
+
+<h1 style="margin-bottom: 2rem; color: #333;">Orders to Farmers 📤</h1>
+
+<% if (success) { %>
+  <div class="alert alert-success"><%= success %></div>
+<% } %>
+
+<% if (typeof error !== 'undefined' && error) { %>
+  <div class="alert alert-error"><%= error %></div>
+<% } %>
+
+<div class="card">
+  <% if (orders.length > 0) { %>
+    <table>
+      <thead>
+        <tr>
+          <th>Order ID</th>
+          <th>Farmer</th>
+          <th>Products</th>
+          <th>Total Amount</th>
+          <th>Status</th>
+          <th>Date</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% orders.forEach(order => { %>
+          <tr>
+            <td><strong><%= order.order_id %></strong></td>
+            <td><%= order.farmer_name %></td>
+            <td>
+              <% order.products.forEach(item => { %>
+                <%= item.product_name %> (<%= item.quantity %> <%= item.unit %>)<br>
+              <% }); %>
+            </td>
+            <td><strong>$<%= order.total_amount.toFixed(2) %></strong></td>
+            <td>
+              <% if (order.status === 'pending') { %>
+                <span class="badge badge-warning">Pending</span>
+              <% } else if (order.status === 'confirmed') { %>
+                <span class="badge badge-info">Confirmed</span>
+              <% } else if (order.status === 'delivered') { %>
+                <span class="badge badge-success">Delivered</span>
+              <% } else { %>
+                <span class="badge badge-info"><%= order.status %></span>
+              <% } %>
+            </td>
+            <td><%= new Date(order.createdAt).toLocaleDateString() %></td>
+            <td>
+              <% if (order.status === 'confirmed') { %>
+                <!-- 🔥 Mark as Delivered Button -->
+                <form action="/orders/<%= order._id %>/mark-delivered" method="POST" style="display: inline-block;">
+                  <button 
+                    type="submit" 
+                    class="btn btn-success btn-small"
+                    onclick="return confirm('Mark this order as delivered?\n\nThis will update the restaurant order to \'Delivered\' status.')"
+                  >
+                    ✅ Mark as Delivered
+                  </button>
+                </form>
+              <% } else if (order.status === 'delivered') { %>
+                <span style="color: #2ecc71; font-weight: 600;">✓ Delivered</span>
+              <% } else { %>
+                <span style="color: #666; font-size: 0.9rem;">Waiting for farmer confirmation</span>
+              <% } %>
+            </td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  <% } else { %>
+    <div class="empty-state">
+      <div class="empty-state-icon">📋</div>
+      <h2>No Orders to Farmers</h2>
+      <p>Once you confirm restaurant orders, they will appear here.</p>
+    </div>
+  <% } %>
+</div>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,92 @@
+<%- include('partials/header', { user: user, cart: cart, title: 'Shopping Cart' }) %>
+
+<h1 style="margin-bottom: 2rem; color: #333;">Shopping Cart 🛒</h1>
+
+<% if (success) { %>
+  <div class="alert alert-success"><%= success %></div>
+<% } %>
+
+<% if (error) { %>
+  <div class="alert alert-error"><%= error %></div>
+<% } %>
+
+<% if (cart.length > 0) { %>
+  <div class="card">
+    <table>
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Farmer</th>
+          <th>Price</th>
+          <th>Quantity</th>
+          <th>Subtotal</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% cart.forEach(item => { %>
+          <tr>
+            <td><strong><%= item.product_name %></strong></td>
+            <td><%= item.farmer_name %></td>
+            <td>$<%= item.price %> / <%= item.unit %></td>
+            <td><%= item.quantity %> <%= item.unit %></td>
+            <td>$<%= (item.price * item.quantity).toFixed(2) %></td>
+            <td>
+              <form action="/cart/remove/<%= item.product_id %>" method="POST" style="display: inline;" onsubmit="return confirmRemove('<%= item.product_name %>')">
+                <button type="submit" class="btn btn-danger btn-small">Remove</button>
+              </form>
+            </td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+
+    <div class="cart-summary">
+      <div class="cart-summary-row cart-summary-total">
+        <span>Total:</span>
+        <span>$<%= total.toFixed(2) %></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Checkout Form -->
+  <div class="card">
+    <div class="card-header">Place Orders to Farmers</div>
+    <form action="/checkout" method="POST">
+      <div class="form-group">
+        <label for="delivery_address">Delivery Address <span class="required">*</span></label>
+        <textarea 
+          id="delivery_address" 
+          name="delivery_address" 
+          required
+          placeholder="Enter delivery address for your warehouse..."
+        ></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="notes">Order Notes (Optional)</label>
+        <textarea 
+          id="notes" 
+          name="notes" 
+          placeholder="Any special instructions..."
+        ></textarea>
+      </div>
+
+      <div style="display: flex; gap: 1rem;">
+        <button type="submit" class="btn btn-success">Place Orders</button>
+        <a href="/browse-products" class="btn btn-secondary">Continue Shopping</a>
+      </div>
+    </form>
+  </div>
+<% } else { %>
+  <div class="card">
+    <div class="empty-state">
+      <div class="empty-state-icon">🛒</div>
+      <h2>Your Cart is Empty</h2>
+      <p>Start adding products from farmers to your cart!</p>
+      <a href="/browse-products" class="btn btn-primary" style="margin-top: 1rem;">Browse Products</a>
+    </div>
+  </div>
+<% } %>
+
+<%- include('partials/footer') %>

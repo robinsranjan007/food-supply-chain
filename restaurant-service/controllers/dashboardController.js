@@ -43,9 +43,19 @@ exports.getDashboard = async (req, res) => {
 // @access  Private (Restaurant only)
 exports.browseProducts = async (req, res) => {
   try {
+    const axios = require('axios');
+    
     // Fetch products from Farmer Service API
     const response = await axios.get(`${process.env.FARMER_SERVICE_URL}/api/products`);
     const products = response.data.data;
+
+    // 🔥 DEBUG: Log products to see what we receive
+    console.log('📦 Fetched products:', products.length);
+    if (products.length > 0) {
+      console.log('First product data:', JSON.stringify(products[0], null, 2));
+      console.log('isAvailable:', products[0].isAvailable);
+      console.log('quantity:', products[0].quantity);
+    }
 
     res.render('browse-products', {
       user: req.user,

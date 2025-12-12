@@ -1,0 +1,130 @@
+<%- include('partials/header', { user: user, cart: [], title: 'Dashboard' }) %>
+
+<h1 style="margin-bottom: 2rem; color: #333;">Welcome, <%= user.name %>! 🚚</h1>
+
+<!-- Statistics -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-label">Orders from Restaurants</div>
+    <div class="stat-value"><%= stats.totalOrdersFromRestaurants %></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Orders to Farmers</div>
+    <div class="stat-value"><%= stats.totalOrdersToFarmers %></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Pending Orders</div>
+    <div class="stat-value"><%= stats.pendingOrders %></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Total Revenue</div>
+    <div class="stat-value">$<%= stats.totalRevenue.toFixed(2) %></div>
+  </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="card">
+  <div class="card-header">Quick Actions</div>
+  <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+    <a href="/orders/from-restaurants" class="btn btn-primary">📥 View Restaurant Orders</a>
+    <a href="/browse-products" class="btn btn-success">🛒 Browse Farmer Products</a>
+    <a href="/orders/to-farmers" class="btn btn-secondary">📤 View Farmer Orders</a>
+    <a href="/cart" class="btn btn-primary">🛍️ View Cart</a>
+  </div>
+</div>
+
+<!-- Recent Orders from Restaurants -->
+<div class="card">
+  <div class="card-header">Recent Orders from Restaurants</div>
+  
+  <% if (recentOrdersFromRestaurants.length > 0) { %>
+    <table>
+      <thead>
+        <tr>
+          <th>Order ID</th>
+          <th>Restaurant</th>
+          <th>Products</th>
+          <th>Total Amount</th>
+          <th>Status</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% recentOrdersFromRestaurants.forEach(order => { %>
+          <tr>
+            <td><strong><%= order.order_id %></strong></td>
+            <td><%= order.restaurant_name %></td>
+            <td><%= order.products.length %> items</td>
+            <td>$<%= order.total_amount.toFixed(2) %></td>
+            <td>
+              <% if (order.status === 'pending') { %>
+                <span class="badge badge-warning">Pending</span>
+              <% } else if (order.status === 'confirmed' || order.status === 'processing') { %>
+                <span class="badge badge-info">Processing</span>
+              <% } else if (order.status === 'delivered') { %>
+                <span class="badge badge-success">Delivered</span>
+              <% } else { %>
+                <span class="badge badge-danger">Cancelled</span>
+              <% } %>
+            </td>
+            <td><%= new Date(order.createdAt).toLocaleDateString() %></td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  <% } else { %>
+    <div class="empty-state">
+      <div class="empty-state-icon">📋</div>
+      <p>No orders from restaurants yet.</p>
+    </div>
+  <% } %>
+</div>
+
+<!-- Recent Orders to Farmers -->
+<div class="card">
+  <div class="card-header">Recent Orders to Farmers</div>
+  
+  <% if (recentOrdersToFarmers.length > 0) { %>
+    <table>
+      <thead>
+        <tr>
+          <th>Order ID</th>
+          <th>Farmer</th>
+          <th>Products</th>
+          <th>Total Amount</th>
+          <th>Status</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% recentOrdersToFarmers.forEach(order => { %>
+          <tr>
+            <td><strong><%= order.order_id %></strong></td>
+            <td><%= order.farmer_name %></td>
+            <td><%= order.products.length %> items</td>
+            <td>$<%= order.total_amount.toFixed(2) %></td>
+            <td>
+              <% if (order.status === 'pending') { %>
+                <span class="badge badge-warning">Pending</span>
+              <% } else if (order.status === 'confirmed' || order.status === 'processing') { %>
+                <span class="badge badge-info">Processing</span>
+              <% } else if (order.status === 'delivered') { %>
+                <span class="badge badge-success">Delivered</span>
+              <% } else { %>
+                <span class="badge badge-danger">Cancelled</span>
+              <% } %>
+            </td>
+            <td><%= new Date(order.createdAt).toLocaleDateString() %></td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  <% } else { %>
+    <div class="empty-state">
+      <div class="empty-state-icon">📋</div>
+      <p>No orders to farmers yet. Start by browsing products!</p>
+    </div>
+  <% } %>
+</div>
+
+<%- include('partials/footer') %>

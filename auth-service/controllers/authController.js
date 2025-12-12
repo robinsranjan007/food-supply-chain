@@ -25,6 +25,14 @@ exports.register = async (req, res) => {
       });
     }
 
+    // 🔥 NEW: Prevent creating distributors (only allowed via seed script)
+    if (role === 'distributor') {
+      return res.status(403).render('register', {
+        error: '⚠️ Distributor accounts cannot be created via registration. Please contact the system administrator.',
+        formData: { name, email, phone, address }
+      });
+    }
+
     // Create user
     const user = await User.create({
       name,
@@ -46,7 +54,6 @@ exports.register = async (req, res) => {
     });
   }
 };
-
 // @desc    Login user
 // @route   POST /login
 // @access  Public

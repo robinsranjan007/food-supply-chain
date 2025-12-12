@@ -6,6 +6,10 @@
   <div class="alert alert-success"><%= success %></div>
 <% } %>
 
+<% if (typeof error !== 'undefined' && error) { %>
+  <div class="alert alert-error"><%= error %></div>
+<% } %>
+
 <div class="card">
   <% if (orders.length > 0) { %>
     <table>
@@ -38,7 +42,7 @@
               <% if (order.status === 'pending') { %>
                 <span class="badge badge-warning">Pending</span>
               <% } else if (order.status === 'confirmed') { %>
-                <span class="badge badge-info">Confirmed</span>
+                <span class="badge badge-success">Confirmed</span>
               <% } else if (order.status === 'processing') { %>
                 <span class="badge badge-info">Processing</span>
               <% } else if (order.status === 'shipped') { %>
@@ -51,16 +55,20 @@
             </td>
             <td><%= new Date(order.createdAt).toLocaleDateString() %></td>
             <td>
-              <form action="/orders/<%= order._id %>/status" method="POST" style="display: inline-block;">
-                <select name="status" onchange="this.form.submit()" class="btn-small" style="padding: 0.5rem;">
-                  <option value="">Update Status</option>
-                  <option value="confirmed">Confirm</option>
-                  <option value="processing">Processing</option>
-                  <option value="shipped">Shipped</option>
-                  <option value="delivered">Delivered</option>
-                  <option value="cancelled">Cancel</option>
-                </select>
-              </form>
+              <% if (order.status === 'pending') { %>
+                <!-- 🔥 Confirm Order Button -->
+                <form action="/orders/<%= order._id %>/confirm" method="POST" style="display: inline-block;">
+                  <button 
+                    type="submit" 
+                    class="btn btn-success btn-small"
+                    onclick="return confirm('Confirm this order?\n\nThis will deduct inventory:\n<% order.products.forEach(p => { %><%= p.product_name %>: <%= p.quantity %><%= p.unit %>\n<% }); %>')"
+                  >
+                    ✅ Confirm Order
+                  </button>
+                </form>
+              <% } else { %>
+                <span style="color: #666; font-size: 0.9rem;">Order Confirmed</span>
+              <% } %>
             </td>
           </tr>
         <% }); %>

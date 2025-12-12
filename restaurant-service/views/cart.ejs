@@ -53,15 +53,12 @@
   <div class="card">
     <div class="card-header">Checkout</div>
     <form action="/checkout" method="POST">
-      <div class="form-group">
-        <label for="distributor_id">Select Distributor <span class="required">*</span></label>
-        <select id="distributor_id" name="distributor_id" required>
-          <option value="">-- Select Distributor --</option>
-          <option value="dummy-distributor-1">Sample Distributor 1</option>
-          <option value="dummy-distributor-2">Sample Distributor 2</option>
-        </select>
-        <small style="color: #666;">Note: Distributor list will be populated when distributor service is ready</small>
-      </div>
+     <div style="background: #e3f2fd; padding: 1rem; border-radius: 5px; margin-bottom: 1.5rem; border-left: 4px solid #2196f3;">
+  <strong>📦 Your order will be processed by our Central Distributor</strong>
+  <p style="margin: 0.5rem 0 0 0; color: #666; font-size: 0.9rem;">
+    All orders are handled through our centralized distribution system for quality and efficiency.
+  </p>
+</div>
 
       <div class="form-group">
         <label for="delivery_address">Delivery Address <span class="required">*</span></label>

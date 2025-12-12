@@ -1,0 +1,71 @@
+<%- include('partials/header', { user: user, cart: [], title: 'Orders from Restaurants' }) %>
+
+<h1 style="margin-bottom: 2rem; color: #333;">Orders from Restaurants 📥</h1>
+
+<% if (success) { %>
+  <div class="alert alert-success"><%= success %></div>
+<% } %>
+
+<% if (typeof error !== 'undefined' && error) { %>
+  <div class="alert alert-error"><%= error %></div>
+<% } %>
+
+<div class="card">
+  <% if (orders.length > 0) { %>
+    <table>
+      <thead>
+        <tr>
+          <th>Order ID</th>
+          <th>Restaurant</th>
+          <th>Products</th>
+          <th>Total Amount</th>
+          <th>Delivery Address</th>
+          <th>Date</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% orders.forEach(order => { %>
+          <tr>
+            <td><strong><%= order.order_id %></strong></td>
+            <td>
+              <%= order.restaurant_name %><br>
+              <small style="color: #666;"><%= order.restaurant_email %></small>
+            </td>
+            <td>
+              <% order.products.forEach(item => { %>
+                <%= item.product_name %> (<%= item.quantity %> <%= item.unit %>)<br>
+                <% if (item.farmer_name) { %>
+                  <small style="color: #666;">👨‍🌾 <%= item.farmer_name %></small><br>
+                <% } %>
+              <% }); %>
+            </td>
+            <td><strong>$<%= order.total_amount.toFixed(2) %></strong></td>
+            <td><%= order.delivery_address %></td>
+            <td><%= new Date(order.createdAt).toLocaleDateString() %></td>
+            <td>
+              <!-- 🔥 ONLY Confirm Order Button -->
+              <form action="/orders/<%= order._id %>/confirm" method="POST" style="display: inline-block;">
+                <button 
+                  type="submit" 
+                  class="btn btn-success btn-small" 
+                  onclick="return confirm('Confirm this order?\n\nThis will:\n• Create orders to farmers\n• Move order to \'To Farmers\' tab\n• Order will be ready for processing')"
+                >
+                  ✅ Confirm Order
+                </button>
+              </form>
+            </td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  <% } else { %>
+    <div class="empty-state">
+      <div class="empty-state-icon">📋</div>
+      <h2>No Pending Orders from Restaurants</h2>
+      <p>New orders from restaurants will appear here. Once confirmed, they move to "To Farmers" tab.</p>
+    </div>
+  <% } %>
+</div>
+
+<%- include('partials/footer') %>

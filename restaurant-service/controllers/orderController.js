@@ -26,6 +26,7 @@ exports.getOrders = async (req, res) => {
 exports.addToCart = async (req, res) => {
   try {
     const { product_id, quantity } = req.body;
+    const axios = require('axios');
 
     // Initialize session cart if not exists
     if (!req.session.cart) {
@@ -36,22 +37,36 @@ exports.addToCart = async (req, res) => {
     const response = await axios.get(`${process.env.FARMER_SERVICE_URL}/api/products/${product_id}`);
     const product = response.data.data;
 
+    console.log('📦 Adding product to cart:', product.name);
+    console.log('   Product ID:', product._id);
+    console.log('   Farmer ID:', product.farmer_id?._id || product.farmer_id);
+    console.log('   Farmer Name:', product.farmer_id?.name);
+
     // Check if product already in cart
     const existingItem = req.session.cart.find(item => item.product_id === product_id);
 
     if (existingItem) {
       existingItem.quantity = parseInt(existingItem.quantity) + parseInt(quantity);
     } else {
+      // 🔥 IMPORTANT: Extract farmer_id correctly
+      const farmerId = product.farmer_id?._id?.toString() || product.farmer_id?.toString() || null;
+      const farmerName = product.farmer_id?.name || product.farmer_id || 'Unknown Farmer';
+
+      console.log('   Extracted Farmer ID:', farmerId);
+      console.log('   Extracted Farmer Name:', farmerName);
+
       req.session.cart.push({
         product_id: product._id.toString(),
         product_name: product.name,
-        farmer_id: product.farmer_id._id,
-        farmer_name: product.farmer_id.name,
+        farmer_id: farmerId, // 🔥 This is the key fix
+        farmer_name: farmerName,
         price: product.price,
         unit: product.unit,
         quantity: parseInt(quantity)
       });
     }
+
+    console.log('✅ Cart updated. Total items:', req.session.cart.length);
 
     res.redirect('/browse-products?success=Product added to cart');
   } catch (error) {
@@ -109,16 +124,30 @@ exports.removeFromCart = async (req, res) => {
 // @access  Private (Restaurant only)
 exports.checkout = async (req, res) => {
   try {
-    const { distributor_id, delivery_address, notes } = req.body;
+    const { delivery_address, notes } = req.body;
     const cart = req.session.cart || [];
 
     if (cart.length === 0) {
       return res.redirect('/cart?error=Your cart is empty');
     }
 
-    if (!distributor_id || !delivery_address) {
-      return res.redirect('/cart?error=Please provide distributor and delivery address');
+    if (!delivery_address) {
+      return res.redirect('/cart?error=Please provide delivery address');
     }
+
+    // Find the single distributor in the system
+    const mongoose = require('mongoose');
+    const axios = require('axios');
+    
+    const distributor = await mongoose.connection.db.collection('users').findOne({ 
+      role: 'distributor' 
+    });
+
+    if (!distributor) {
+      return res.redirect('/cart?error=No distributor available in the system');
+    }
+
+    console.log('🔍 Found distributor:', distributor.email);
 
     // Calculate total
     let total_amount = 0;
@@ -129,28 +158,75 @@ exports.checkout = async (req, res) => {
     // Generate order ID
     const order_id = `REST-${Date.now()}-${Math.random().toString(36).substr(2, 9).toUpperCase()}`;
 
-    // For now, we'll use dummy distributor info (we'll update this when distributor service is ready)
-    const distributor_name = "Sample Distributor";
-    const distributor_email = "distributor@example.com";
+    console.log('📦 Creating order:', order_id);
+
+    // 🔥 FIX: Ensure all cart items have farmer_id as string
+    const productsWithFarmerId = cart.map(item => ({
+      product_id: item.product_id,
+      product_name: item.product_name,
+      farmer_id: item.farmer_id ? item.farmer_id.toString() : null, // 🔥 Convert to string
+      farmer_name: item.farmer_name,
+      quantity: item.quantity,
+      price: item.price,
+      unit: item.unit
+    }));
 
     // Create order in restaurant's database
     const order = await Order.create({
       order_id,
       restaurant_id: req.user.user_id,
-      distributor_id,
-      distributor_name,
-      distributor_email,
-      products: cart,
+      distributor_id: distributor._id,
+      distributor_name: distributor.name,
+      distributor_email: distributor.email,
+      products: productsWithFarmerId, // 🔥 Use updated products
       total_amount,
       delivery_address,
       notes,
       status: 'pending'
     });
 
+    console.log('✅ Order saved in restaurant DB');
+
+    // Send order to distributor via API
+    try {
+      const distributorUrl = process.env.DISTRIBUTOR_SERVICE_URL || 'http://localhost:3000';
+      console.log('🚀 Sending order to distributor:', distributorUrl);
+
+      const response = await axios.post(`${distributorUrl}/api/orders`, {
+        distributor_id: distributor._id.toString(),
+        restaurant_id: req.user.user_id,
+        restaurant_name: req.user.name,
+        restaurant_email: req.user.email,
+        products: productsWithFarmerId, // 🔥 Send products with farmer_id
+        delivery_address,
+        notes
+      }, {
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        timeout: 5000
+      });
+
+      console.log('✅ Order sent to distributor successfully');
+      console.log('Response status:', response.status);
+
+    } catch (apiError) {
+      console.error('❌ Error sending order to distributor');
+      console.error('Error message:', apiError.message);
+      
+      if (apiError.response) {
+        console.error('Response status:', apiError.response.status);
+        console.error('Response data:', apiError.response.data);
+      } else if (apiError.request) {
+        console.error('No response received from distributor service');
+      }
+    }
+
     // Clear cart
     req.session.cart = [];
 
     res.redirect('/orders?success=Order placed successfully');
+
   } catch (error) {
     console.error('Checkout error:', error);
     res.redirect('/cart?error=Error placing order');
