@@ -1,0 +1,117 @@
+<%- include('partials/header', { user: user, title: 'Dashboard' }) %>
+
+<h1 style="margin-bottom: 2rem; color: #333;">Welcome, <%= user.name %>! 🌾</h1>
+
+<!-- Statistics -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-label">Total Products</div>
+    <div class="stat-value"><%= stats.totalProducts %></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Active Products</div>
+    <div class="stat-value"><%= stats.activeProducts %></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Total Orders</div>
+    <div class="stat-value"><%= stats.totalOrders %></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Pending Orders</div>
+    <div class="stat-value"><%= stats.pendingOrders %></div>
+  </div>
+</div>
+
+<!-- Recent Products -->
+<div class="card">
+  <div class="card-header">
+    Recent Products
+    <a href="/products/add" class="btn btn-primary btn-small" style="float: right;">+ Add New Product</a>
+  </div>
+  
+  <% if (recentProducts.length > 0) { %>
+    <table>
+      <thead>
+        <tr>
+          <th>Product Name</th>
+          <th>Category</th>
+          <th>Price</th>
+          <th>Quantity</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% recentProducts.forEach(product => { %>
+          <tr>
+            <td><%= product.name %></td>
+            <td><%= product.category %></td>
+            <td>$<%= product.price %> / <%= product.unit %></td>
+            <td><%= product.quantity %> <%= product.unit %></td>
+            <td>
+              <% if (product.isAvailable) { %>
+                <span class="badge badge-success">Available</span>
+              <% } else { %>
+                <span class="badge badge-danger">Unavailable</span>
+              <% } %>
+            </td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  <% } else { %>
+    <div class="empty-state">
+      <div class="empty-state-icon">📦</div>
+      <p>No products yet. Start by adding your first product!</p>
+      <a href="/products/add" class="btn btn-primary" style="margin-top: 1rem;">Add Product</a>
+    </div>
+  <% } %>
+</div>
+
+<!-- Recent Orders -->
+<div class="card">
+  <div class="card-header">Recent Orders</div>
+  
+  <% if (recentOrders.length > 0) { %>
+    <table>
+      <thead>
+        <tr>
+          <th>Order ID</th>
+          <th>Distributor</th>
+          <th>Products</th>
+          <th>Total Amount</th>
+          <th>Status</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% recentOrders.forEach(order => { %>
+          <tr>
+            <td><%= order.order_id %></td>
+            <td><%= order.distributor_name %></td>
+            <td><%= order.products.length %> items</td>
+            <td>$<%= order.total_amount.toFixed(2) %></td>
+            <td>
+              <% if (order.status === 'pending') { %>
+                <span class="badge badge-warning">Pending</span>
+              <% } else if (order.status === 'confirmed' || order.status === 'processing') { %>
+                <span class="badge badge-info">Processing</span>
+              <% } else if (order.status === 'delivered') { %>
+                <span class="badge badge-success">Delivered</span>
+              <% } else { %>
+                <span class="badge badge-danger">Cancelled</span>
+              <% } %>
+            </td>
+            <td><%= new Date(order.createdAt).toLocaleDateString() %></td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  <% } else { %>
+    <div class="empty-state">
+      <div class="empty-state-icon">📋</div>
+      <p>No orders yet. Orders from distributors will appear here.</p>
+    </div>
+  <% } %>
+</div>
+
+<%- include('partials/footer') %>

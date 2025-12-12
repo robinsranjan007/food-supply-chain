@@ -1,0 +1,65 @@
+<%- include('partials/header', { user: user, title: 'Manage Products' }) %>
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+  <h1 style="color: #333;">My Products</h1>
+  <a href="/products/add" class="btn btn-primary">+ Add New Product</a>
+</div>
+
+<% if (success) { %>
+  <div class="alert alert-success"><%= success %></div>
+<% } %>
+
+<% if (error) { %>
+  <div class="alert alert-error"><%= error %></div>
+<% } %>
+
+<div class="card">
+  <% if (products.length > 0) { %>
+    <table>
+      <thead>
+        <tr>
+          <th>Product Name</th>
+          <th>Category</th>
+          <th>Description</th>
+          <th>Price</th>
+          <th>Quantity</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% products.forEach(product => { %>
+          <tr>
+            <td><strong><%= product.name %></strong></td>
+            <td><%= product.category %></td>
+            <td><%= product.description.substring(0, 50) %>...</td>
+            <td>$<%= product.price %> / <%= product.unit %></td>
+            <td><%= product.quantity %> <%= product.unit %></td>
+            <td>
+              <% if (product.isAvailable) { %>
+                <span class="badge badge-success">Available</span>
+              <% } else { %>
+                <span class="badge badge-danger">Unavailable</span>
+              <% } %>
+            </td>
+            <td>
+              <a href="/products/edit/<%= product._id %>" class="btn btn-secondary btn-small">Edit</a>
+              <form action="/products/delete/<%= product._id %>" method="POST" style="display: inline;" onsubmit="return confirmDelete('<%= product.name %>')">
+                <button type="submit" class="btn btn-danger btn-small">Delete</button>
+              </form>
+            </td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  <% } else { %>
+    <div class="empty-state">
+      <div class="empty-state-icon">📦</div>
+      <h2>No Products Yet</h2>
+      <p>Start by adding your first product to your inventory.</p>
+      <a href="/products/add" class="btn btn-primary" style="margin-top: 1rem;">Add Your First Product</a>
+    </div>
+  <% } %>
+</div>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,97 @@
+<%- include('partials/header', { user: user, title: 'Edit Product' }) %>
+
+<h1 style="margin-bottom: 2rem; color: #333;">Edit Product</h1>
+
+<% if (error) { %>
+  <div class="alert alert-error"><%= error %></div>
+<% } %>
+
+<div class="card">
+  <form action="/products/edit/<%= product._id %>" method="POST">
+    <div class="form-group">
+      <label for="name">Product Name <span class="required">*</span></label>
+      <input 
+        type="text" 
+        id="name" 
+        name="name" 
+        value="<%= product.name %>"
+        required
+      >
+    </div>
+
+    <div class="form-group">
+      <label for="category">Category <span class="required">*</span></label>
+      <select id="category" name="category" required>
+        <option value="Vegetables" <%= product.category === 'Vegetables' ? 'selected' : '' %>>Vegetables</option>
+        <option value="Fruits" <%= product.category === 'Fruits' ? 'selected' : '' %>>Fruits</option>
+        <option value="Grains" <%= product.category === 'Grains' ? 'selected' : '' %>>Grains</option>
+        <option value="Dairy" <%= product.category === 'Dairy' ? 'selected' : '' %>>Dairy</option>
+        <option value="Meat" <%= product.category === 'Meat' ? 'selected' : '' %>>Meat</option>
+        <option value="Other" <%= product.category === 'Other' ? 'selected' : '' %>>Other</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="description">Description <span class="required">*</span></label>
+      <textarea 
+        id="description" 
+        name="description" 
+        required
+      ><%= product.description %></textarea>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+      <div class="form-group">
+        <label for="price">Price <span class="required">*</span></label>
+        <input 
+          type="number" 
+          id="price" 
+          name="price" 
+          step="0.01"
+          min="0"
+          value="<%= product.price %>"
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="unit">Unit <span class="required">*</span></label>
+        <select id="unit" name="unit" required>
+          <option value="kg" <%= product.unit === 'kg' ? 'selected' : '' %>>Kilogram (kg)</option>
+          <option value="lbs" <%= product.unit === 'lbs' ? 'selected' : '' %>>Pounds (lbs)</option>
+          <option value="dozen" <%= product.unit === 'dozen' ? 'selected' : '' %>>Dozen</option>
+          <option value="piece" <%= product.unit === 'piece' ? 'selected' : '' %>>Piece</option>
+          <option value="liter" <%= product.unit === 'liter' ? 'selected' : '' %>>Liter</option>
+          <option value="gallon" <%= product.unit === 'gallon' ? 'selected' : '' %>>Gallon</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="quantity">Available Quantity <span class="required">*</span></label>
+      <input 
+        type="number" 
+        id="quantity" 
+        name="quantity" 
+        min="0"
+        value="<%= product.quantity %>"
+        required
+      >
+    </div>
+
+    <div class="form-group">
+      <label for="isAvailable">Availability Status <span class="required">*</span></label>
+      <select id="isAvailable" name="isAvailable" required>
+        <option value="true" <%= product.isAvailable ? 'selected' : '' %>>Available</option>
+        <option value="false" <%= !product.isAvailable ? 'selected' : '' %>>Unavailable</option>
+      </select>
+    </div>
+
+    <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+      <button type="submit" class="btn btn-primary">Update Product</button>
+      <a href="/products" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,69 @@
+<%- include('partials/header', { user: user, cart: [], title: 'My Orders' }) %>
+
+<h1 style="margin-bottom: 2rem; color: #333;">My Orders 📋</h1>
+
+<% if (success) { %>
+  <div class="alert alert-success"><%= success %></div>
+<% } %>
+
+<div class="card">
+  <% if (orders.length > 0) { %>
+    <table>
+      <thead>
+        <tr>
+          <th>Order ID</th>
+          <th>Distributor</th>
+          <th>Products</th>
+          <th>Total Amount</th>
+          <th>Delivery Address</th>
+          <th>Status</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% orders.forEach(order => { %>
+          <tr>
+            <td><strong><%= order.order_id %></strong></td>
+            <td>
+              <%= order.distributor_name %><br>
+              <small style="color: #666;"><%= order.distributor_email %></small>
+            </td>
+            <td>
+              <% order.products.forEach(item => { %>
+                <%= item.product_name %> (<%= item.quantity %> <%= item.unit %>)<br>
+                <small style="color: #666;">Farmer: <%= item.farmer_name %></small><br>
+              <% }); %>
+            </td>
+            <td><strong>$<%= order.total_amount.toFixed(2) %></strong></td>
+            <td><%= order.delivery_address %></td>
+            <td>
+              <% if (order.status === 'pending') { %>
+                <span class="badge badge-warning">Pending</span>
+              <% } else if (order.status === 'confirmed') { %>
+                <span class="badge badge-info">Confirmed</span>
+              <% } else if (order.status === 'processing') { %>
+                <span class="badge badge-info">Processing</span>
+              <% } else if (order.status === 'shipped') { %>
+                <span class="badge badge-info">Shipped</span>
+              <% } else if (order.status === 'delivered') { %>
+                <span class="badge badge-success">Delivered</span>
+              <% } else { %>
+                <span class="badge badge-danger">Cancelled</span>
+              <% } %>
+            </td>
+            <td><%= new Date(order.createdAt).toLocaleDateString() %></td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  <% } else { %>
+    <div class="empty-state">
+      <div class="empty-state-icon">📋</div>
+      <h2>No Orders Yet</h2>
+      <p>You haven't placed any orders yet. Start browsing products!</p>
+      <a href="/browse-products" class="btn btn-primary" style="margin-top: 1rem;">Browse Products</a>
+    </div>
+  <% } %>
+</div>
+
+<%- include('partials/footer') %>

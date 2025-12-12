@@ -1,0 +1,63 @@
+<%- include('partials/header', { user: user, cart: cart, title: 'Browse Products' }) %>
+
+<h1 style="margin-bottom: 2rem; color: #333;">Browse Products 🛒</h1>
+
+<% if (typeof success !== 'undefined' && success) { %>
+  <div class="alert alert-success"><%= success %></div>
+<% } %>
+
+<% if (typeof error !== 'undefined' && error) { %>
+  <div class="alert alert-error"><%= error %></div>
+<% } %>
+
+<% if (products && products.length > 0) { %>
+  <div class="product-grid">
+    <% products.forEach(product => { %>
+      <div class="product-card">
+        <div class="product-image">
+          <%= product.category === 'Vegetables' ? '🥕' : 
+              product.category === 'Fruits' ? '🍎' : 
+              product.category === 'Grains' ? '🌾' : 
+              product.category === 'Dairy' ? '🥛' : 
+              product.category === 'Meat' ? '🥩' : '📦' %>
+        </div>
+        <div class="product-body">
+          <div class="product-title"><%= product.name %></div>
+          <div class="product-category">Category: <%= product.category %></div>
+          <div class="product-description"><%= product.description %></div>
+          <div class="product-price">$<%= product.price %> / <%= product.unit %></div>
+          <div class="product-meta">
+            <span>👨‍🌾 <%= product.farmer_id.name %></span>
+            <span>📦 <%= product.quantity %> <%= product.unit %> available</span>
+          </div>
+          <form action="/cart/add" method="POST">
+            <input type="hidden" name="product_id" value="<%= product._id %>">
+            <div class="form-group">
+              <label for="quantity_<%= product._id %>">Quantity</label>
+              <input 
+                type="number" 
+                id="quantity_<%= product._id %>"
+                name="quantity" 
+                min="1" 
+                max="<%= product.quantity %>"
+                value="1"
+                required
+              >
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Add to Cart</button>
+          </form>
+        </div>
+      </div>
+    <% }); %>
+  </div>
+<% } else { %>
+  <div class="card">
+    <div class="empty-state">
+      <div class="empty-state-icon">📦</div>
+      <h2>No Products Available</h2>
+      <p>There are no products available at the moment. Please check back later.</p>
+    </div>
+  </div>
+<% } %>
+
+<%- include('partials/footer') %>

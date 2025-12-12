@@ -1,0 +1,16 @@
+{
+  "name": "food-supply-chain",
+  "version": "1.0.0",
+  "description": "Food Supply Chain Management System",
+  "main": "index.js",
+  "scripts": {
+    "auth": "cd auth-service && npm start",
+    "restaurant": "cd restaurant-service && npm start",
+    "distributor": "cd distributor-service && npm start",
+    "farmer": "cd farmer-service && npm start",
+    "install-all": "npm install && cd auth-service && npm install && cd ../restaurant-service && npm install && cd ../distributor-service && npm install && cd ../farmer-service && npm install"
+  },
+  "keywords": ["food", "supply-chain", "microservices"],
+  "author": "",
+  "license": "ISC"
+}
