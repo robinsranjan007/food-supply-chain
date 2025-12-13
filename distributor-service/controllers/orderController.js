@@ -277,6 +277,7 @@ exports.receiveOrderFromRestaurant = async (req, res) => {
     console.log('Request body:', JSON.stringify(req.body, null, 2));
 
     const { 
+      order_id,  // 🔥 ADD THIS - Receive restaurant's order_id
       distributor_id, 
       restaurant_id, 
       restaurant_name, 
@@ -302,15 +303,16 @@ exports.receiveOrderFromRestaurant = async (req, res) => {
     });
 
     console.log('💰 Total amount:', total_amount);
+    console.log('📦 Restaurant order ID:', order_id); // 🔥 Log it
 
-    // Generate order ID
-    const order_id = `REST-${Date.now()}-${Math.random().toString(36).substr(2, 9).toUpperCase()}`;
+    // 🔥 CHANGED: Use restaurant's order_id instead of generating new one
+    const final_order_id = order_id || `REST-${Date.now()}-${Math.random().toString(36).substr(2, 9).toUpperCase()}`;
 
-    console.log('📦 Creating order:', order_id);
+    console.log('📦 Saving as order ID:', final_order_id);
 
     // Create order in distributor database
     const order = await Order.create({
-      order_id,
+      order_id: final_order_id,  // 🔥 Use restaurant's order_id
       distributor_id,
       restaurant_id,
       restaurant_name,
@@ -334,10 +336,9 @@ exports.receiveOrderFromRestaurant = async (req, res) => {
     });
 
   } catch (error) {
-    console.error('═══════════════════════════════════════');
+    console.log('═══════════════════════════════════════');
     console.error('❌ ERROR RECEIVING ORDER');
     console.error('Error:', error.message);
-    console.error('Stack:', error.stack);
     console.error('═══════════════════════════════════════');
     
     res.status(500).json({
@@ -492,6 +493,7 @@ exports.confirmOrder = async (req, res) => {
   }
 };
 
+ 
 // @desc    Mark order as delivered (updates restaurant order to delivered)
 // @route   POST /orders/:id/mark-delivered
 // @access  Private (Distributor only)
@@ -526,20 +528,43 @@ exports.markOrderDelivered = async (req, res) => {
 
     console.log('✅ Farmer order marked as delivered');
 
-    // Find linked restaurant order
+    // Find linked restaurant order in distributor DB
     if (farmerOrder.linked_restaurant_order) {
       const restaurantOrder = await Order.findById(farmerOrder.linked_restaurant_order);
       
       if (restaurantOrder) {
-        console.log('📦 Updating linked restaurant order:', restaurantOrder.order_id);
+        console.log('📦 Updating linked restaurant order in distributor DB:', restaurantOrder.order_id);
         
         restaurantOrder.status = 'delivered';
         await restaurantOrder.save();
         
-        console.log('✅ Restaurant order updated to delivered');
+        console.log('✅ Restaurant order updated in distributor DB');
 
-        // 🔥 TODO: Call restaurant API to update their order status
-        // For now, we'll skip this and update manually
+        // 🔥 NEW: Call Restaurant Service API to update their database
+        try {
+          const restaurantUrl = process.env.RESTAURANT_SERVICE_URL || 'http://localhost:6001';
+          
+          console.log('🚀 Notifying restaurant service...');
+          console.log('   Restaurant URL:', restaurantUrl);
+          console.log('   Order ID to update:', restaurantOrder.order_id);
+
+          await axios.post(`${restaurantUrl}/api/orders/update-status`, {
+            order_id: restaurantOrder.order_id,
+            new_status: 'delivered'
+          }, {
+            headers: { 'Content-Type': 'application/json' },
+            timeout: 5000
+          });
+
+          console.log('✅ Restaurant service notified successfully');
+
+        } catch (apiError) {
+          console.error('❌ Error notifying restaurant service:', apiError.message);
+          if (apiError.response) {
+            console.error('   Response:', apiError.response.data);
+          }
+          // Continue anyway
+        }
       }
     }
 
@@ -550,5 +575,64 @@ exports.markOrderDelivered = async (req, res) => {
   } catch (error) {
     console.error('❌ Mark delivered error:', error);
     res.redirect('/orders/to-farmers?error=Error marking order as delivered');
+  }
+};
+
+// @desc    Receive farmer confirmation (API endpoint)
+// @route   POST /api/orders/farmer-confirmed
+// @access  Public (called by farmer service)
+// @desc    Receive farmer confirmation (API endpoint)
+// @route   POST /api/orders/farmer-confirmed
+// @access  Public (called by farmer service)
+exports.receiveFarmerConfirmation = async (req, res) => {
+  try {
+    console.log('═══════════════════════════════════════');
+    console.log('📥 FARMER CONFIRMED ORDER');
+    console.log('═══════════════════════════════════════');
+
+    const { farmer_id, distributor_id } = req.body;
+
+    console.log('Farmer ID:', farmer_id);
+    console.log('Distributor ID:', distributor_id);
+
+    // 🔥 FIX: Find by farmer_id and distributor_id, not by order_id
+    const order = await Order.findOne({
+      farmer_id: farmer_id,
+      distributor_id: distributor_id,
+      order_type: 'to_farmer',
+      status: 'pending'
+    }).sort({ createdAt: -1 }); // Get the most recent pending order
+
+    if (!order) {
+      console.error('❌ Order not found');
+      console.error('   Searched for: farmer_id =', farmer_id, ', distributor_id =', distributor_id);
+      return res.status(404).json({
+        success: false,
+        message: 'Order not found'
+      });
+    }
+
+    console.log('✅ Found order:', order.order_id);
+
+    // Update status to confirmed
+    order.status = 'confirmed';
+    await order.save();
+
+    console.log('✅ Distributor order updated to confirmed');
+    console.log('Order ID:', order.order_id);
+    console.log('═══════════════════════════════════════');
+
+    res.status(200).json({
+      success: true,
+      message: 'Order status updated to confirmed',
+      data: order
+    });
+
+  } catch (error) {
+    console.error('❌ Error receiving farmer confirmation:', error.message);
+    res.status(500).json({
+      success: false,
+      message: 'Error updating order status'
+    });
   }
 };

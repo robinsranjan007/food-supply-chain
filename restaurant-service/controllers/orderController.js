@@ -189,26 +189,28 @@ exports.checkout = async (req, res) => {
 
     // Send order to distributor via API
     try {
-      const distributorUrl = process.env.DISTRIBUTOR_SERVICE_URL || 'http://localhost:3000';
-      console.log('🚀 Sending order to distributor:', distributorUrl);
+     const distributorUrl = process.env.DISTRIBUTOR_SERVICE_URL || 'http://localhost:3000';
+  console.log('🚀 Sending order to distributor:', distributorUrl);
 
-      const response = await axios.post(`${distributorUrl}/api/orders`, {
-        distributor_id: distributor._id.toString(),
-        restaurant_id: req.user.user_id,
-        restaurant_name: req.user.name,
-        restaurant_email: req.user.email,
-        products: productsWithFarmerId, // 🔥 Send products with farmer_id
-        delivery_address,
-        notes
-      }, {
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        timeout: 5000
-      });
+  const response = await axios.post(`${distributorUrl}/api/orders`, {
+    order_id: order_id, // 🔥 ADD THIS - Send restaurant's order_id
+    distributor_id: distributor._id.toString(),
+    restaurant_id: req.user.user_id,
+    restaurant_name: req.user.name,
+    restaurant_email: req.user.email,
+    products: productsWithFarmerId,
+    delivery_address,
+    notes
+  }, {
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    timeout: 5000
+  });
 
-      console.log('✅ Order sent to distributor successfully');
-      console.log('Response status:', response.status);
+  console.log('✅ Order sent to distributor successfully');
+  console.log('Response status:', response.status);
+
 
     } catch (apiError) {
       console.error('❌ Error sending order to distributor');
@@ -230,5 +232,75 @@ exports.checkout = async (req, res) => {
   } catch (error) {
     console.error('Checkout error:', error);
     res.redirect('/cart?error=Error placing order');
+  }
+};
+// @desc    Update order status (API endpoint - called by distributor)
+// @route   POST /api/orders/update-status
+// @access  Public (called by distributor service)
+// @desc    Update order status (API endpoint - called by distributor)
+// @route   POST /api/orders/update-status
+// @access  Public (called by distributor service)
+exports.updateOrderStatusAPI = async (req, res) => {
+  try {
+    console.log('═══════════════════════════════════════');
+    console.log('📥 RECEIVED STATUS UPDATE FROM DISTRIBUTOR');
+    console.log('═══════════════════════════════════════');
+
+    const { order_id, new_status } = req.body;
+
+    console.log('Looking for order_id:', order_id);
+    console.log('New Status:', new_status);
+
+    // 🔥 DEBUG: Find all orders to see what's in the database
+    const allOrders = await Order.find({}).limit(5);
+    console.log('Sample orders in DB:', allOrders.map(o => ({
+      _id: o._id,
+      order_id: o.order_id,
+      status: o.status
+    })));
+
+    // Find order by order_id
+    const order = await Order.findOne({ order_id: order_id });
+
+    if (!order) {
+      console.error('❌ Order not found with order_id:', order_id);
+      
+      // Try finding by other fields
+      const orderByRestaurant = await Order.findOne({ 
+        restaurant_id: req.body.restaurant_id 
+      }).sort({ createdAt: -1 });
+      
+      if (orderByRestaurant) {
+        console.log('Found order by restaurant_id:', orderByRestaurant.order_id);
+      }
+
+      return res.status(404).json({
+        success: false,
+        message: 'Order not found',
+        searched_for: order_id
+      });
+    }
+
+    console.log('✅ Found order:', order.order_id);
+
+    // Update status
+    order.status = new_status;
+    await order.save();
+
+    console.log('✅ Restaurant order updated to:', new_status);
+    console.log('═══════════════════════════════════════');
+
+    res.status(200).json({
+      success: true,
+      message: 'Order status updated successfully',
+      data: order
+    });
+
+  } catch (error) {
+    console.error('❌ Error updating order status:', error.message);
+    res.status(500).json({
+      success: false,
+      message: 'Error updating order status'
+    });
   }
 };

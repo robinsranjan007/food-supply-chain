@@ -121,6 +121,7 @@ exports.createOrderAPI = async (req, res) => {
   }
 };
 
+ 
 // @desc    Confirm order (farmer confirms and inventory is deducted)
 // @route   POST /orders/:id/confirm
 // @access  Private (Farmer only)
@@ -148,7 +149,7 @@ exports.confirmFarmerOrder = async (req, res) => {
       return res.redirect('/orders?error=Order already processed');
     }
 
-    // 🔥 NOW deduct inventory
+    // 🔥 Deduct inventory
     console.log('📦 DEDUCTING INVENTORY');
     
     const Product = require('../models/Product');
@@ -198,6 +199,35 @@ exports.confirmFarmerOrder = async (req, res) => {
     await order.save();
 
     console.log('✅ Order confirmed and inventory deducted');
+
+ // 🔥 Notify distributor that order was confirmed
+try {
+  const axios = require('axios');
+  const distributorUrl = process.env.DISTRIBUTOR_SERVICE_URL || 'http://localhost:3000';
+  
+  console.log('🚀 Notifying distributor about confirmation...');
+  console.log('   Farmer ID:', farmer_id);
+  console.log('   Distributor ID:', order.distributor_id);
+
+  await axios.post(`${distributorUrl}/api/orders/farmer-confirmed`, {
+    farmer_id: farmer_id.toString(),                 // 🔥 Send farmer_id
+    distributor_id: order.distributor_id.toString()  // 🔥 Send distributor_id
+  }, {
+    headers: { 'Content-Type': 'application/json' },
+    timeout: 5000
+  });
+
+  console.log('✅ Distributor notified successfully');
+
+} catch (apiError) {
+  console.error('❌ Error notifying distributor:', apiError.message);
+  if (apiError.response) {
+    console.error('   Response:', apiError.response.data);
+  }
+  // Continue anyway - order is confirmed locally
+}
+
+
     console.log('═══════════════════════════════════════');
 
     res.redirect('/orders?success=Order confirmed and inventory updated');

@@ -24,5 +24,6 @@ router.post('/checkout', authenticate, isDistributor, orderController.checkout);
 
 // API routes
 router.post('/api/orders', orderController.receiveOrderFromRestaurant);
+router.post('/api/orders/farmer-confirmed', orderController.receiveFarmerConfirmation); 
 
 module.exports = router;

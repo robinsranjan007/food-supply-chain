@@ -48,21 +48,26 @@
             </td>
             <td><%= new Date(order.createdAt).toLocaleDateString() %></td>
             <td>
-              <% if (order.status === 'confirmed') { %>
-                <!-- 🔥 Mark as Delivered Button -->
+              <% if (order.status === 'pending') { %>
+                <!-- Waiting for farmer to confirm -->
+                <span style="color: #f39c12; font-size: 0.9rem; font-weight: 500;">⏳ Waiting for farmer confirmation</span>
+              
+              <% } else if (order.status === 'confirmed') { %>
+                <!-- 🔥 Show Confirm Delivery button when farmer has confirmed -->
                 <form action="/orders/<%= order._id %>/mark-delivered" method="POST" style="display: inline-block;">
                   <button 
                     type="submit" 
                     class="btn btn-success btn-small"
-                    onclick="return confirm('Mark this order as delivered?\n\nThis will update the restaurant order to \'Delivered\' status.')"
+                    onclick="return confirm('Confirm delivery received from farmer?\n\nThis will:\n• Mark this order as Delivered\n• Update restaurant order to Delivered')"
                   >
-                    ✅ Mark as Delivered
+                    ✅ Confirm Delivery
                   </button>
                 </form>
+              
               <% } else if (order.status === 'delivered') { %>
-                <span style="color: #2ecc71; font-weight: 600;">✓ Delivered</span>
-              <% } else { %>
-                <span style="color: #666; font-size: 0.9rem;">Waiting for farmer confirmation</span>
+                <!-- Already delivered -->
+                <span style="color: #2ecc71; font-weight: 600; font-size: 0.9rem;">✓ Delivered</span>
+              
               <% } %>
             </td>
           </tr>

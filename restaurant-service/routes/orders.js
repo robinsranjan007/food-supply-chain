@@ -19,5 +19,7 @@ router.get('/cart/clear', authenticate, isRestaurant, (req, res) => {
 
 // Checkout
 router.post('/checkout', authenticate, isRestaurant, orderController.checkout);
+router.post('/api/orders/update-status', orderController.updateOrderStatusAPI);
+
 
 module.exports = router;
